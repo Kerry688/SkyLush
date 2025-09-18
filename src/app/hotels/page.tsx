@@ -1,3 +1,5 @@
+
+'use client';
 import {
   Card,
   CardContent,
@@ -17,8 +19,19 @@ import { StarRating } from '@/components/star-rating';
 import Image from 'next/image';
 import { CalendarIcon, MapPin, Users } from 'lucide-react';
 import { format } from 'date-fns';
+import { useState, useEffect } from 'react';
+import type { DateRange } from 'react-day-picker';
 
 export default function HotelSearchPage() {
+  const [dates, setDates] = useState<DateRange | undefined>();
+
+  useEffect(() => {
+    const today = new Date();
+    const futureDate = new Date();
+    futureDate.setDate(today.getDate() + 5);
+    setDates({ from: today, to: futureDate });
+  }, []);
+
   return (
     <div className="space-y-8">
       <header>
@@ -51,14 +64,23 @@ export default function HotelSearchPage() {
                     className="w-full justify-start text-left font-normal"
                   >
                     <CalendarIcon className="mr-2 h-4 w-4" />
-                    <span>{`${format(new Date(), 'LLL dd')} - ${format(
-                      new Date(new Date().setDate(new Date().getDate() + 5)),
-                      'LLL dd, y'
-                    )}`}</span>
+                    <span>
+                      {dates?.from && dates.to
+                        ? `${format(dates.from, 'LLL dd')} - ${format(
+                            dates.to,
+                            'LLL dd, y'
+                          )}`
+                        : 'Select dates'}
+                    </span>
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0">
-                  <Calendar mode="range" numberOfMonths={2} />
+                  <Calendar
+                    mode="range"
+                    selected={dates}
+                    onSelect={setDates}
+                    numberOfMonths={2}
+                  />
                 </PopoverContent>
               </Popover>
             </div>

@@ -23,7 +23,7 @@ import {
   Loader2,
 } from 'lucide-react';
 import { format } from 'date-fns';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { searchDuffelFlights } from '@/lib/actions';
 
 export default function FlightSearchPage() {
@@ -31,7 +31,11 @@ export default function FlightSearchPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [origin, setOrigin] = useState('');
   const [destination, setDestination] = useState('');
-  const [date, setDate] = useState<Date | undefined>(new Date());
+  const [date, setDate] = useState<Date | undefined>();
+
+  useEffect(() => {
+    setDate(new Date());
+  }, []);
 
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
