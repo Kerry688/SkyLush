@@ -1,3 +1,28 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hotel-paris",
+      "description": "A luxury hotel in Paris with a view of the Eiffel Tower.",
+      "imageUrl": "https://picsum.photos/seed/paris/600/400",
+      "imageHint": "Paris hotel"
+    },
+    {
+      "id": "hotel-tokyo",
+      "description": "A modern hotel in the heart of Tokyo.",
+      "imageUrl": "https://picsum.photos/seed/tokyo/600/400",
+      "imageHint": "Tokyo hotel"
+    },
+    {
+      "id": "hotel-bali",
+      "description": "A serene resort in Bali with infinity pools.",
+      "imageUrl": "https://picsum.photos/seed/bali/600/400",
+      "imageHint": "Bali resort"
+    },
+    {
+      "id": "hotel-santorini",
+      "description": "A beautiful hotel overlooking the caldera in Santorini.",
+      "imageUrl": "https://picsum.photos/seed/santorini/600/400",
+      "imageHint": "Santorini hotel"
+    }
+  ]
 }
