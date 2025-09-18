@@ -34,14 +34,14 @@ export default function HotelSearchPage() {
 
   return (
     <div className="space-y-8">
-      <header>
+      <header className="text-center">
         <h1 className="font-headline text-4xl font-bold">Find the Perfect Hotel</h1>
         <p className="text-muted-foreground mt-2">
           Discover and book hotels that match your style and budget.
         </p>
       </header>
 
-      <Card>
+      <Card className="backdrop-blur-sm bg-card/80">
         <CardContent className="p-4 sm:p-6">
           <form className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
             <div className="space-y-2">
@@ -93,7 +93,7 @@ export default function HotelSearchPage() {
                 <Input id="guests" placeholder="2 guests" className="pl-10" />
               </div>
             </div>
-            <Button type="submit" className="w-full bg-accent hover:bg-accent/90 text-accent-foreground lg:col-span-1">
+            <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground lg:col-span-1">
               Search Hotels
             </Button>
           </form>
@@ -101,7 +101,7 @@ export default function HotelSearchPage() {
       </Card>
 
       <section>
-        <h2 className="font-headline text-2xl font-semibold mb-4">
+        <h2 className="font-headline text-2xl font-semibold mb-4 text-center">
           Top Destinations
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
@@ -116,7 +116,7 @@ export default function HotelSearchPage() {
 
 function HotelCard({ hotel }: { hotel: Hotel }) {
   return (
-    <Card className="overflow-hidden flex flex-col hover:shadow-lg transition-shadow duration-300">
+    <Card className="overflow-hidden flex flex-col hover:shadow-lg transition-shadow duration-300 bg-card/50">
       <div className="relative h-48 w-full">
         <Image
           src={hotel.imageUrl}
@@ -141,7 +141,7 @@ function HotelCard({ hotel }: { hotel: Hotel }) {
           <span className="font-bold text-xl">${hotel.pricePerNight}</span>
           <span className="text-xs text-muted-foreground">/night</span>
         </div>
-        <Button>Book Now</Button>
+        <Button className="bg-primary text-primary-foreground hover:bg-primary/90">Book Now</Button>
       </CardFooter>
     </Card>
   );

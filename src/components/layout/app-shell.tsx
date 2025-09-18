@@ -32,11 +32,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <Sidebar>
         <SidebarHeader className="p-4">
           <div className="flex items-center gap-3">
-            <Button variant="ghost" size="icon" className="text-primary h-8 w-8">
-              <Star className="w-6 h-6 fill-current" />
+            <Button variant="ghost" size="icon" className="text-primary h-10 w-10">
+              <Plane className="w-8 h-8" />
             </Button>
-            <h1 className="font-headline text-2xl font-bold text-primary">
-              SkyBooker
+            <h1 className="font-headline text-2xl font-bold text-white">
+              SkyLush
             </h1>
           </div>
         </SidebarHeader>
@@ -70,7 +70,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
-        <header className="flex h-16 items-center justify-between border-b bg-background/80 backdrop-blur-sm p-4 sticky top-0 z-10 md:justify-end">
+        <header className="flex h-16 items-center justify-between border-b border-border/50 bg-transparent backdrop-blur-sm p-4 sticky top-0 z-10 md:justify-end">
           <div className="md:hidden">
             <SidebarTrigger />
           </div>

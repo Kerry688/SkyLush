@@ -13,7 +13,7 @@ import { ItineraryGenerator } from '@/components/itinerary-generator';
 export default function BookingsPage() {
   return (
     <div className="space-y-8">
-      <header>
+      <header className="text-center">
         <h1 className="font-headline text-4xl font-bold">My Bookings</h1>
         <p className="text-muted-foreground mt-2">
           View and manage your upcoming trips.
@@ -22,7 +22,7 @@ export default function BookingsPage() {
 
       <section className="space-y-6">
         {trips.map(trip => (
-          <Card key={trip.id} className="overflow-hidden">
+          <Card key={trip.id} className="overflow-hidden bg-card/50">
             <CardHeader>
               <CardTitle className="font-headline text-2xl flex justify-between items-start">
                 {trip.name}

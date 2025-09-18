@@ -36,6 +36,7 @@ import { useState, useEffect } from 'react';
 import { searchDuffelFlights } from '@/lib/actions';
 import type { DateRange } from 'react-day-picker';
 import { useToast } from '@/hooks/use-toast';
+import Image from 'next/image';
 
 export default function FlightSearchPage() {
   const { toast } = useToast();
@@ -84,14 +85,27 @@ export default function FlightSearchPage() {
 
   return (
     <div className="space-y-8">
-      <header>
-        <h1 className="font-headline text-4xl font-bold">Find Your Next Flight</h1>
-        <p className="text-muted-foreground mt-2">
-          Search for the best flights and start your adventure.
-        </p>
-      </header>
+      <div className="relative h-[400px] w-full -mt-8 -mx-8">
+        <Image 
+          src="https://picsum.photos/seed/hero/1200/400" 
+          alt="Planes on a runway"
+          fill
+          className="object-cover"
+          data-ai-hint="planes runway"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-transparent" />
+        <div className="absolute inset-0 flex items-center justify-center">
+          <header className="text-center">
+            <h1 className="font-headline text-5xl font-bold text-white">Find Your Next Flight</h1>
+            <p className="text-white/80 mt-2 text-lg">
+              Search for the best flights and start your adventure.
+            </p>
+          </header>
+        </div>
+      </div>
 
-      <Card>
+
+      <Card className="-mt-32 backdrop-blur-sm bg-card/80">
         <CardContent className="p-4 sm:p-6">
           <form
             className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 items-end"
@@ -213,7 +227,7 @@ export default function FlightSearchPage() {
             </div>
             <Button
               type="submit"
-              className="w-full bg-accent hover:bg-accent/90 text-accent-foreground xl:col-span-1"
+              className="w-full bg-primary hover:bg-primary/90 text-primary-foreground xl:col-span-1"
               disabled={isLoading}
             >
               {isLoading && <Loader2 className="animate-spin" />}
@@ -249,7 +263,7 @@ export default function FlightSearchPage() {
 
 function FlightCard({ flight }: { flight: Flight }) {
   return (
-    <Card className="hover:shadow-lg transition-shadow duration-300">
+    <Card className="hover:shadow-lg transition-shadow duration-300 bg-card/50">
       <CardContent className="p-4 grid grid-cols-1 md:grid-cols-5 gap-4 items-center">
         <div className="md:col-span-4 grid grid-cols-3 items-center gap-4">
           {/* Origin */}
@@ -265,9 +279,9 @@ function FlightCard({ flight }: { flight: Flight }) {
           <div className="flex flex-col items-center text-center">
             <div className="w-full flex items-center">
               <div className="w-2 h-2 rounded-full border border-primary"></div>
-              <div className="flex-grow border-t-2 border-dotted mx-2"></div>
+              <div className="flex-grow border-t-2 border-dotted border-border mx-2"></div>
               <Plane className="w-4 h-4 text-primary" />
-              <div className="flex-grow border-t-2 border-dotted mx-2"></div>
+              <div className="flex-grow border-t-2 border-dotted border-border mx-2"></div>
               <div className="w-2 h-2 rounded-full border border-primary"></div>
             </div>
             <div className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
@@ -287,10 +301,10 @@ function FlightCard({ flight }: { flight: Flight }) {
         </div>
 
         {/* Price and CTA */}
-        <div className="md:col-span-1 flex flex-col items-center md:items-end justify-center md:border-l md:pl-4">
+        <div className="md:col-span-1 flex flex-col items-center md:items-end justify-center md:border-l md:pl-4 border-border">
           <p className="text-2xl font-bold">${flight.price}</p>
           <p className="text-xs text-muted-foreground">{flight.operator}</p>
-          <Button size="sm" className="mt-2 w-full md:w-auto">
+          <Button size="sm" className="mt-2 w-full md:w-auto bg-primary text-primary-foreground hover:bg-primary/90">
             Book Now <ArrowRight className="ml-2 w-4 h-4" />
           </Button>
         </div>
