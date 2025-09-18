@@ -35,8 +35,10 @@ import { format } from 'date-fns';
 import { useState, useEffect } from 'react';
 import { searchDuffelFlights } from '@/lib/actions';
 import type { DateRange } from 'react-day-picker';
+import { useToast } from '@/hooks/use-toast';
 
 export default function FlightSearchPage() {
+  const { toast } = useToast();
   const [flights, setFlights] = useState<Flight[]>(featuredFlights);
   const [isLoading, setIsLoading] = useState(false);
   const [origin, setOrigin] = useState('');
@@ -48,7 +50,11 @@ export default function FlightSearchPage() {
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!origin || !destination || !dates?.from) {
-      // TODO: Show an error to the user
+      toast({
+        title: 'Missing Information',
+        description: 'Please enter an origin, destination, and departure date.',
+        variant: 'destructive',
+      });
       return;
     }
     setIsLoading(true);
@@ -65,7 +71,12 @@ export default function FlightSearchPage() {
       setFlights(results);
     } catch (error) {
       console.error('Flight search error:', error);
-      // TODO: show error toast
+      toast({
+        title: 'Search Failed',
+        description:
+          'Could not retrieve flights. Please check your connection or try again later.',
+        variant: 'destructive',
+      });
     } finally {
       setIsLoading(false);
     }

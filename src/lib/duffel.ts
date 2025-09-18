@@ -5,9 +5,11 @@ import { Duffel } from '@duffel/api';
 import type { Flight, CabinClass } from './types';
 import { format, parseISO } from 'date-fns';
 
-const duffel = new Duffel({
-  token: process.env.DUFFEL_ACCESS_TOKEN!,
-});
+const duffel = process.env.DUFFEL_ACCESS_TOKEN
+  ? new Duffel({
+      token: process.env.DUFFEL_ACCESS_TOKEN,
+    })
+  : null;
 
 function formatDuration(isoDuration: string | null | undefined): string {
     if (!isoDuration) return '';
@@ -37,6 +39,10 @@ export async function searchFlights(criteria: {
   passengers: number;
   cabin_class: CabinClass;
 }): Promise<Flight[]> {
+  if (!duffel) {
+    console.warn("Duffel access token is not set. Returning no flights.");
+    return [];
+  }
   try {
     const slices: any[] = [
       {
@@ -60,6 +66,7 @@ export async function searchFlights(criteria: {
       slices,
       passengers,
       cabin_class: criteria.cabin_class,
+      return_offers: true,
     });
 
     const offers = await duffel.offers.list({
