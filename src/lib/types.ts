@@ -45,3 +45,5 @@ export type UserProfile = {
   travelHistory: string;
   preferences: string;
 };
+
+export type CabinClass = 'economy' | 'premium_economy' | 'business' | 'first';

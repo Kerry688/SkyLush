@@ -2,7 +2,7 @@
 'use server';
 
 import { Duffel } from '@duffel/api';
-import type { Flight } from './types';
+import type { Flight, CabinClass } from './types';
 import { format, parseISO } from 'date-fns';
 
 const duffel = new Duffel({
@@ -33,18 +33,33 @@ export async function searchFlights(criteria: {
   origin: string;
   destination: string;
   departure_date: string;
+  return_date?: string;
+  passengers: number;
+  cabin_class: CabinClass;
 }): Promise<Flight[]> {
   try {
+    const slices: any[] = [
+      {
+        origin: criteria.origin,
+        destination: criteria.destination,
+        departure_date: criteria.departure_date,
+      },
+    ];
+
+    if (criteria.return_date) {
+      slices.push({
+        origin: criteria.destination,
+        destination: criteria.origin,
+        departure_date: criteria.return_date,
+      });
+    }
+
+    const passengers = Array(criteria.passengers).fill({ type: 'adult' });
+
     const offerRequest = await duffel.offerRequests.create({
-      slices: [
-        {
-          origin: criteria.origin,
-          destination: criteria.destination,
-          departure_date: criteria.departure_date,
-        },
-      ],
-      passengers: [{ type: 'adult' }],
-      cabin_class: 'economy',
+      slices,
+      passengers,
+      cabin_class: criteria.cabin_class,
     });
 
     const offers = await duffel.offers.list({
@@ -54,6 +69,8 @@ export async function searchFlights(criteria: {
     });
 
     const flights: Flight[] = offers.data.map(offer => {
+      // For now, we only display the first leg of the journey.
+      // A more complex UI would be needed to show round trips correctly.
       const firstSlice = offer.slices[0];
       const segment = firstSlice.segments[0];
       const departureTime = parseISO(segment.departing_at);

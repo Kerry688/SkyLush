@@ -12,8 +12,15 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { flights as featuredFlights } from '@/lib/data';
-import type { Flight } from '@/lib/types';
+import type { Flight, CabinClass } from '@/lib/types';
 import {
   ArrowRight,
   CalendarIcon,
@@ -21,25 +28,26 @@ import {
   Plane,
   Clock,
   Loader2,
+  Users,
+  Armchair,
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { useState, useEffect } from 'react';
 import { searchDuffelFlights } from '@/lib/actions';
+import type { DateRange } from 'react-day-picker';
 
 export default function FlightSearchPage() {
   const [flights, setFlights] = useState<Flight[]>(featuredFlights);
   const [isLoading, setIsLoading] = useState(false);
   const [origin, setOrigin] = useState('');
   const [destination, setDestination] = useState('');
-  const [date, setDate] = useState<Date | undefined>();
-
-  useEffect(() => {
-    setDate(new Date());
-  }, []);
+  const [dates, setDates] = useState<DateRange | undefined>(undefined);
+  const [passengers, setPassengers] = useState(1);
+  const [cabinClass, setCabinClass] = useState<CabinClass>('economy');
 
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!origin || !destination || !date) {
+    if (!origin || !destination || !dates?.from) {
       // TODO: Show an error to the user
       return;
     }
@@ -49,7 +57,10 @@ export default function FlightSearchPage() {
       const results = await searchDuffelFlights({
         origin,
         destination,
-        departure_date: format(date, 'yyyy-MM-dd'),
+        departure_date: format(dates.from, 'yyyy-MM-dd'),
+        return_date: dates.to ? format(dates.to, 'yyyy-MM-dd') : undefined,
+        passengers,
+        cabin_class: cabinClass,
       });
       setFlights(results);
     } catch (error) {
@@ -72,7 +83,7 @@ export default function FlightSearchPage() {
       <Card>
         <CardContent className="p-4 sm:p-6">
           <form
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 items-end"
             onSubmit={handleSearch}
           >
             <div className="space-y-2">
@@ -86,7 +97,7 @@ export default function FlightSearchPage() {
                   placeholder="e.g. NYC"
                   className="pl-10"
                   value={origin}
-                  onChange={e => setOrigin(e.target.value)}
+                  onChange={e => setOrigin(e.target.value.toUpperCase())}
                   maxLength={3}
                   pattern="[A-Za-z]{3}"
                   title="Please enter a 3-letter airport code."
@@ -104,16 +115,16 @@ export default function FlightSearchPage() {
                   placeholder="e.g. LHR"
                   className="pl-10"
                   value={destination}
-                  onChange={e => setDestination(e.target.value)}
+                  onChange={e => setDestination(e.target.value.toUpperCase())}
                   maxLength={3}
                   pattern="[A-Za-z]{3}"
                   title="Please enter a 3-letter airport code."
                 />
               </div>
             </div>
-            <div className="space-y-2">
+            <div className="space-y-2 xl:col-span-1">
               <label htmlFor="date" className="text-sm font-medium">
-                Date
+                Dates
               </label>
               <Popover>
                 <PopoverTrigger asChild>
@@ -122,26 +133,76 @@ export default function FlightSearchPage() {
                     className="w-full justify-start text-left font-normal"
                   >
                     <CalendarIcon className="mr-2 h-4 w-4" />
-                    {date ? (
-                      <span>{format(date, 'PPP')}</span>
-                    ) : (
-                      <span>Pick a date</span>
-                    )}
+                    <span>
+                      {dates?.from
+                        ? dates.to
+                          ? `${format(dates.from, 'LLL dd')} - ${format(
+                              dates.to,
+                              'LLL dd, y'
+                            )}`
+                          : format(dates.from, 'PPP')
+                        : 'Select dates'}
+                    </span>
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-auto p-0">
+                <PopoverContent className="w-auto p-0" align="start">
                   <Calendar
-                    mode="single"
-                    selected={date}
-                    onSelect={setDate}
+                    mode="range"
+                    selected={dates}
+                    onSelect={setDates}
+                    numberOfMonths={2}
                     initialFocus
                   />
                 </PopoverContent>
               </Popover>
             </div>
+            <div className="grid grid-cols-2 gap-4 sm:col-span-2 lg:col-span-3 xl:col-span-2">
+              <div className="space-y-2">
+                <label htmlFor="passengers" className="text-sm font-medium">
+                  Passengers
+                </label>
+                <div className="relative">
+                  <Users className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    id="passengers"
+                    type="number"
+                    min={1}
+                    max={9}
+                    placeholder="1"
+                    className="pl-10"
+                    value={passengers}
+                    onChange={e => setPassengers(parseInt(e.target.value, 10))}
+                  />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <label htmlFor="cabinClass" className="text-sm font-medium">
+                  Class
+                </label>
+                <Select
+                  value={cabinClass}
+                  onValueChange={value => setCabinClass(value as CabinClass)}
+                >
+                  <SelectTrigger className="w-full">
+                    <Armchair className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <div className="pl-5">
+                      <SelectValue placeholder="Economy" />
+                    </div>
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="economy">Economy</SelectItem>
+                    <SelectItem value="premium_economy">
+                      Premium Economy
+                    </SelectItem>
+                    <SelectItem value="business">Business</SelectItem>
+                    <SelectItem value="first">First</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
             <Button
               type="submit"
-              className="w-full bg-accent hover:bg-accent/90 text-accent-foreground lg:col-span-1"
+              className="w-full bg-accent hover:bg-accent/90 text-accent-foreground xl:col-span-1"
               disabled={isLoading}
             >
               {isLoading && <Loader2 className="animate-spin" />}

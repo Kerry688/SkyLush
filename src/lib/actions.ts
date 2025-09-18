@@ -10,6 +10,7 @@ import type {
   PersonalizedTravelRecommendationsOutput,
 } from '@/ai/flows/personalized-travel-recommendations';
 import { searchFlights } from './duffel';
+import type { CabinClass } from './types';
 
 export async function generateCompleteTripItinerary(
   input: GenerateCompleteTripItineraryInput
@@ -46,6 +47,9 @@ export async function searchDuffelFlights(criteria: {
   origin: string;
   destination: string;
   departure_date: string;
+  return_date?: string;
+  passengers: number;
+  cabin_class: CabinClass;
 }) {
   return await searchFlights(criteria);
 }
