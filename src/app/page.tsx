@@ -1,9 +1,8 @@
+
+'use client';
 import {
   Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
+  CardContent
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -13,7 +12,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
-import { flights } from '@/lib/data';
+import { flights as featuredFlights } from '@/lib/data';
 import type { Flight } from '@/lib/types';
 import {
   ArrowRight,
@@ -21,10 +20,42 @@ import {
   MapPin,
   Plane,
   Clock,
+  Loader2,
 } from 'lucide-react';
 import { format } from 'date-fns';
+import { useState } from 'react';
+import { searchDuffelFlights } from '@/lib/actions';
 
 export default function FlightSearchPage() {
+  const [flights, setFlights] = useState<Flight[]>(featuredFlights);
+  const [isLoading, setIsLoading] = useState(false);
+  const [origin, setOrigin] = useState('');
+  const [destination, setDestination] = useState('');
+  const [date, setDate] = useState<Date | undefined>(new Date());
+
+  const handleSearch = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!origin || !destination || !date) {
+      // TODO: Show an error to the user
+      return;
+    }
+    setIsLoading(true);
+    setFlights([]);
+    try {
+      const results = await searchDuffelFlights({
+        origin,
+        destination,
+        departure_date: format(date, 'yyyy-MM-dd'),
+      });
+      setFlights(results);
+    } catch (error) {
+      console.error('Flight search error:', error);
+      // TODO: show error toast
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
     <div className="space-y-8">
       <header>
@@ -36,14 +67,26 @@ export default function FlightSearchPage() {
 
       <Card>
         <CardContent className="p-4 sm:p-6">
-          <form className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+          <form
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end"
+            onSubmit={handleSearch}
+          >
             <div className="space-y-2">
               <label htmlFor="origin" className="text-sm font-medium">
                 From
               </label>
               <div className="relative">
                 <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input id="origin" placeholder="e.g. New York" className="pl-10" />
+                <Input
+                  id="origin"
+                  placeholder="e.g. NYC"
+                  className="pl-10"
+                  value={origin}
+                  onChange={e => setOrigin(e.target.value)}
+                  maxLength={3}
+                  pattern="[A-Za-z]{3}"
+                  title="Please enter a 3-letter airport code."
+                />
               </div>
             </div>
             <div className="space-y-2">
@@ -52,7 +95,16 @@ export default function FlightSearchPage() {
               </label>
               <div className="relative">
                 <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input id="destination" placeholder="e.g. London" className="pl-10" />
+                <Input
+                  id="destination"
+                  placeholder="e.g. LHR"
+                  className="pl-10"
+                  value={destination}
+                  onChange={e => setDestination(e.target.value)}
+                  maxLength={3}
+                  pattern="[A-Za-z]{3}"
+                  title="Please enter a 3-letter airport code."
+                />
               </div>
             </div>
             <div className="space-y-2">
@@ -66,15 +118,29 @@ export default function FlightSearchPage() {
                     className="w-full justify-start text-left font-normal"
                   >
                     <CalendarIcon className="mr-2 h-4 w-4" />
-                    <span>{format(new Date(), 'PPP')}</span>
+                    {date ? (
+                      <span>{format(date, 'PPP')}</span>
+                    ) : (
+                      <span>Pick a date</span>
+                    )}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0">
-                  <Calendar mode="single" initialFocus />
+                  <Calendar
+                    mode="single"
+                    selected={date}
+                    onSelect={setDate}
+                    initialFocus
+                  />
                 </PopoverContent>
               </Popover>
             </div>
-            <Button type="submit" className="w-full bg-accent hover:bg-accent/90 text-accent-foreground lg:col-span-1">
+            <Button
+              type="submit"
+              className="w-full bg-accent hover:bg-accent/90 text-accent-foreground lg:col-span-1"
+              disabled={isLoading}
+            >
+              {isLoading && <Loader2 className="animate-spin" />}
               Search Flights
             </Button>
           </form>
@@ -83,13 +149,23 @@ export default function FlightSearchPage() {
 
       <section>
         <h2 className="font-headline text-2xl font-semibold mb-4">
-          Featured Flights
+          {isLoading
+            ? 'Searching for flights...'
+            : flights.length > 0
+            ? 'Search Results'
+            : 'No flights found for your search.'}
         </h2>
-        <div className="grid gap-6">
-          {flights.map(flight => (
-            <FlightCard key={flight.id} flight={flight} />
-          ))}
-        </div>
+        {isLoading ? (
+          <div className="flex justify-center items-center p-8">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          </div>
+        ) : (
+          <div className="grid gap-6">
+            {flights.map(flight => (
+              <FlightCard key={flight.id} flight={flight} />
+            ))}
+          </div>
+        )}
       </section>
     </div>
   );

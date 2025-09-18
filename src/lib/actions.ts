@@ -9,6 +9,7 @@ import type {
   PersonalizedTravelRecommendationsInput,
   PersonalizedTravelRecommendationsOutput,
 } from '@/ai/flows/personalized-travel-recommendations';
+import { searchFlights } from './duffel';
 
 export async function generateCompleteTripItinerary(
   input: GenerateCompleteTripItineraryInput
@@ -39,4 +40,12 @@ export async function getPersonalizedRecommendations(
       reasons: 'An error occurred while analyzing your preferences.',
     };
   }
+}
+
+export async function searchDuffelFlights(criteria: {
+  origin: string;
+  destination: string;
+  departure_date: string;
+}) {
+  return await searchFlights(criteria);
 }
