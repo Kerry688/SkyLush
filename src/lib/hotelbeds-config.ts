@@ -1,6 +1,6 @@
 // Hotelbeds API Configuration
-export const HOTELBEDS_API_KEY = process.env.HOTELBEDS_API_KEY || 'aeec4d01b3ebae8f44835a223702c36b';
-export const HOTELBEDS_SECRET = process.env.HOTELBEDS_SECRET || '5e720c6cfb';
+export const HOTELBEDS_API_KEY = '';
+export const HOTELBEDS_SECRET = '';
 export const HOTELBEDS_BASE_URL = 'https://api.test.hotelbeds.com';
 
 // API Endpoints
