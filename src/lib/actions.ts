@@ -9,7 +9,7 @@ import type {
   PersonalizedTravelRecommendationsInput,
   PersonalizedTravelRecommendationsOutput,
 } from '@/ai/flows/personalized-travel-recommendations';
-import { searchFlights } from './duffel';
+import { searchFlights } from './duffel-custom';
 import type { CabinClass } from './types';
 
 export async function generateCompleteTripItinerary(

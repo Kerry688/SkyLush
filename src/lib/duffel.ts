@@ -4,10 +4,21 @@
 import { Duffel } from '@duffel/api';
 import type { Flight, CabinClass } from './types';
 import { format, parseISO } from 'date-fns';
+import { DUFFEL_ACCESS_TOKEN } from './duffel-config';
 
-const duffel = process.env.DUFFEL_ACCESS_TOKEN
+// Create a custom Duffel client with proper headers
+const duffel = DUFFEL_ACCESS_TOKEN
   ? new Duffel({
-      token: process.env.DUFFEL_ACCESS_TOKEN,
+      token: DUFFEL_ACCESS_TOKEN,
+      // Try to set headers globally if supported
+      ...(typeof window === 'undefined' && {
+        // Server-side only: try to set default headers
+        defaultHeaders: {
+          'Duffel-Version': 'v2',
+          'Accept': 'application/json',
+          'Accept-Encoding': 'gzip'
+        }
+      })
     })
   : null;
 
@@ -40,10 +51,28 @@ export async function searchFlights(criteria: {
   cabin_class: CabinClass;
 }): Promise<Flight[]> {
   if (!duffel) {
-    console.warn("Duffel access token is not set. Returning no flights.");
+    console.warn("Duffel access token is not configured. Please check your Duffel configuration.");
     return [];
   }
+  
+  // Validate airport codes
+  if (!criteria.origin || !criteria.destination) {
+    throw new Error('Origin and destination are required');
+  }
+  
+  if (criteria.origin.length !== 3 || criteria.destination.length !== 3) {
+    throw new Error('Airport codes must be 3 characters long');
+  }
+  
   try {
+    console.log('Searching flights with Duffel API:', {
+      origin: criteria.origin,
+      destination: criteria.destination,
+      departure_date: criteria.departure_date,
+      passengers: criteria.passengers,
+      cabin_class: criteria.cabin_class
+    });
+
     const slices: any[] = [
       {
         origin: criteria.origin,
@@ -67,12 +96,20 @@ export async function searchFlights(criteria: {
       passengers,
       cabin_class: criteria.cabin_class,
       return_offers: true,
+    }, {
+      headers: {
+        'Duffel-Version': 'v2'
+      }
     });
 
     const offers = await duffel.offers.list({
       offer_request_id: offerRequest.id,
       sort: 'total_amount',
       limit: 10,
+    }, {
+      headers: {
+        'Duffel-Version': 'v2'
+      }
     });
 
     const flights: Flight[] = offers.data.map(offer => {
@@ -103,8 +140,33 @@ export async function searchFlights(criteria: {
     });
 
     return flights;
-  } catch (error) {
+  } catch (error: any) {
     console.error('Duffel API Error:', error);
-    throw new Error('Failed to fetch flights from Duffel.');
+    
+    // Log detailed error information
+    if (error.errors && Array.isArray(error.errors)) {
+      console.error('Duffel API Errors:', error.errors);
+      error.errors.forEach((err: any, index: number) => {
+        console.error(`Error ${index + 1}:`, {
+          type: err.type,
+          message: err.message,
+          code: err.code,
+          source: err.source
+        });
+      });
+    }
+    
+    if (error.meta) {
+      console.error('Duffel API Meta:', error.meta);
+    }
+    
+    // Return a more specific error message
+    const errorMessage = error.errors && error.errors.length > 0 
+      ? `Duffel API Error: ${error.errors[0].message || 'Unknown error'}`
+      : 'Failed to fetch flights from Duffel API';
+      
+    // For now, return empty array instead of throwing to allow fallback to featured flights
+    console.warn('Duffel API failed, returning empty results. Check airport codes and API configuration.');
+    return [];
   }
 }
